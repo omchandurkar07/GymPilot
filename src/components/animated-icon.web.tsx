@@ -1,11 +1,15 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Keyframe, Easing } from 'react-native-reanimated';
 
+import { createThemedStyles } from '@/constants/gympilot';
+import { useAppTheme } from '@/context/theme-context';
 import classes from './animated-icon.module.css';
 const DURATION = 300;
 
 export function AnimatedSplashOverlay() {
+  const { theme: appTheme } = useAppTheme();
+  void appTheme;
   return null;
 }
 
@@ -55,6 +59,8 @@ const glowKeyframe = new Keyframe({
 });
 
 export function AnimatedIcon() {
+  const { theme: appTheme } = useAppTheme();
+  void appTheme;
   return (
     <View style={styles.iconContainer}>
       <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
@@ -72,7 +78,7 @@ export function AnimatedIcon() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles({
   container: {
     alignItems: 'center',
     width: '100%',

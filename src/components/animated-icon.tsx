@@ -1,14 +1,18 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { createThemedStyles } from '@/constants/gympilot';
+import { useAppTheme } from '@/context/theme-context';
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
 const DURATION = 600;
 
 export function AnimatedSplashOverlay() {
+  const { theme: appTheme } = useAppTheme();
+  void appTheme;
   const [animate, setAnimate] = useState(false);
   const [visible, setVisible] = useState(true);
 
@@ -33,7 +37,7 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const image = <BrandMark />;
 
   return animate ? (
     <Animated.View
@@ -96,6 +100,8 @@ const glowKeyframe = new Keyframe({
 });
 
 export function AnimatedIcon() {
+  const { theme: appTheme } = useAppTheme();
+  void appTheme;
   return (
     <View style={styles.iconContainer}>
       <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
@@ -110,7 +116,15 @@ export function AnimatedIcon() {
   );
 }
 
-const styles = StyleSheet.create({
+function BrandMark() {
+  return (
+    <View style={styles.logoMark}>
+      <Text style={styles.logoText}>G</Text>
+    </View>
+  );
+}
+
+const styles = createThemedStyles({
   imageContainer: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -131,6 +145,19 @@ const styles = StyleSheet.create({
     width: 76,
     height: 71,
   },
+  logoMark: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: '#2563EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoText: {
+    color: '#FFFFFF',
+    fontSize: 44,
+    fontWeight: '800',
+  },
   background: {
     borderRadius: 40,
     experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
@@ -140,7 +167,7 @@ const styles = StyleSheet.create({
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#F6F7F9',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

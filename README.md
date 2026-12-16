@@ -1,56 +1,42 @@
-# Welcome to your Expo app 👋
+# GymPilot Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo and React Native application for GymPilot gym owners and managers.
 
-## Get started
+## Run locally
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
+npx expo start --clear
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Start the backend first. The app opens with an animated splash, then Welcome, Sign in, or Create account. Sign in supports remember-session and password visibility; registration separates owner and manager roles. Refresh tokens are stored in SecureStore on iOS/Android; the web build keeps them in memory only.
+Create a new owner account with name, email, password, and mobile number; seeded demo users do not have passwords. After sign-in, the Home screen shows live business metrics and a notification to complete the gym name and address. Owners can manage their account and gym details from Profile, create branches, approve manager requests, add and search members, assign membership plans, record initial and outstanding payments, create and archive plans, view monthly/yearly reports, and activate or deactivate member access. Search and reports are available from Home quick actions; the web app also exposes them in its navigation. Managers remain restricted until approval and then see only their assigned branch.
 
-### Other setup steps
+The owner Home dashboard still shows labeled sample metrics; branch records and manager approvals use the API. Android Google sign-in uses the native Google account picker and sends an ID token to the backend for verification. Facebook and X use authorization-code flow. New social users select a role and complete the same owner/manager setup fields. Password recovery needs SMTP settings configured on the backend.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Social provider setup
 
-## Learn more
+1. For Android, use the existing Android OAuth client registered for package `com.gympilot.app` and the SHA-1 fingerprints for every build signing key (development, EAS, and Play App Signing where applicable). Native Google sign-in does not use a redirect URI.
+2. Set the existing Google Web client ID as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `mobile/.env` and as the only required audience in `GOOGLE_CLIENT_IDS` in `backend/.env`. The Web client ID is needed for the backend-verifiable ID token; no Google client secret is needed for this native flow.
+3. If enabling iOS, configure an iOS OAuth client and set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. The Expo config plugin derives the iOS URL scheme from that ID.
+4. Facebook and X continue to use authorization-code flow. Keep their client IDs, exact callback allow-lists, and any provider secrets configured as documented; never put secrets in the mobile app.
+5. Rebuild and install the GymPilot development client after adding the native sign-in module:
 
-To learn more about developing your project with Expo, look at the following resources:
+   ```powershell
+   eas build --profile development --platform android
+   ```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+   Expo Go cannot load this native module. You can also use `npx expo run:android` for a local development build. Changing native dependencies or OAuth app-signing configuration requires rebuilding the client.
 
-## Join the community
+X does not return a user email in the profile response, so the profile-completion screen asks the user to enter a contact email. Facebook may also omit an email; that field is then collected during completion.
 
-Join our community of developers creating universal apps.
+## API URL
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+In Expo development, the app uses the Metro host address to reach the backend on the same computer/network; this supports a physical Android phone as well as an emulator. A physical phone and computer must be on the same Wi-Fi, and Windows Firewall must allow Node.js on the private network. If auto-detection is unavailable, copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to your computer's LAN IP, e.g. `http://192.168.1.25:3000/api/v1`. Restart Expo after changing `.env`. Requests time out with an on-screen network error instead of loading indefinitely.
+
+## Checks
+
+```powershell
+npm run lint
+npx tsc --noEmit
+```

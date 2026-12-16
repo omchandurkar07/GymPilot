@@ -1,13 +1,17 @@
 import { version } from 'expo/package.json';
 import { Image } from 'expo-image';
-import { useColorScheme, StyleSheet } from 'react-native';
+import { useColorScheme } from 'react-native';
 
+import { createThemedStyles } from '@/constants/gympilot';
+import { useAppTheme } from '@/context/theme-context';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Spacing } from '@/constants/theme';
 
 export function WebBadge() {
+  const { theme: appTheme } = useAppTheme();
+  void appTheme;
   const scheme = useColorScheme();
 
   return (
@@ -27,7 +31,7 @@ export function WebBadge() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles({
   container: {
     padding: Spacing.five,
     alignItems: 'center',
